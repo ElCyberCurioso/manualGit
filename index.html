@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="oscuro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual Git: aprende Git, GitHub y GitLab practicando</title>
+  <meta name="description" content="Curso interactivo y gratuito de Git, GitHub y GitLab en español: teoría breve, consola simulada, diagrama de commits en vivo y 50 retos prácticos.">
+  <meta name="theme-color" content="#141824">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141824'/%3E%3Cpath d='M10 7v18M10 12c0 6 12 2 12 9' fill='none' stroke='%2378aefc' stroke-width='2.6'/%3E%3Ccircle cx='10' cy='8' r='3.6' fill='%2378aefc'/%3E%3Ccircle cx='10' cy='24' r='3.6' fill='%2378aefc'/%3E%3Ccircle cx='22' cy='22' r='3.6' fill='%23f2b45c'/%3E%3C/svg%3E">
+  <!-- Tipografía variable Recursive: la misma familia sirve para texto y código.
+       Es la única dependencia externa; sin conexión se usan las fuentes del sistema. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:wght,CASL,MONO@300..1000,0..1,0..1&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Aplica el tema guardado antes de pintar, para evitar un destello.
+    try {
+      if (JSON.parse(localStorage.getItem('manual-git:v1')).tema === 'claro') document.documentElement.dataset.tema = 'claro';
+    } catch (e) { /* sin preferencia guardada: tema oscuro */ }
+  </script>
+</head>
+<body data-modo="curso" data-panel="teoria">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- ===================== Barra superior (solo pantallas pequeñas) ===================== -->
+  <header class="barra">
+    <button type="button" id="abrir-menu" class="boton" aria-expanded="false" aria-controls="lateral">Módulos</button>
+    <a class="marca" href="#/inicio">Manual Git</a>
+    <button type="button" class="boton cambiar-tema">Tema claro</button>
+  </header>
+
+  <!-- ===================== Barra lateral: índice y progreso ===================== -->
+  <aside class="lateral" id="lateral" aria-label="Índice del curso">
+    <a class="marca" href="#/inicio">Manual Git</a>
+    <div class="progreso">
+      <label for="progreso-barra" id="progreso-texto">0 retos</label>
+      <progress id="progreso-barra" value="0" max="1"></progress>
+    </div>
+    <nav aria-label="Módulos">
+      <svg id="riel" class="riel" width="50" aria-hidden="true"></svg>
+      <ol id="indice" class="indice">
+        <li><a href="#/inicio">Inicio</a></li>
+        <li><a href="#/m1">Fundamentos</a></li>
+        <li><a href="#/m2">Git esencial</a></li>
+        <li><a href="#/m3">Ramas y fusión</a></li>
+        <li><a href="#/m4">Historial y rescate</a></li>
+        <li><a href="#/m5">Trabajo con remotos</a></li>
+        <li><a href="#/m6">Flujos de trabajo</a></li>
+        <li><a href="#/m7">Ecosistema GitHub</a></li>
+        <li><a href="#/m8">Ecosistema GitLab</a></li>
+        <li><a href="#/m9">Git avanzado</a></li>
+        <li><a href="#/chuleta">Chuleta rápida</a></li>
+      </ol>
+    </nav>
+    <div class="lateral-pie">
+      <button type="button" class="enlace cambiar-tema">Tema claro</button>
+      <button type="button" class="enlace" id="borrar-progreso">Borrar progreso</button>
+    </div>
+  </aside>
+  <div id="velo" class="velo"></div>
+
+  <!-- En pantallas estrechas se alterna entre teoría y práctica -->
+  <div id="conmutador" class="conmutador" role="group" aria-label="Panel visible">
+    <button type="button" data-panel="teoria" aria-pressed="true">Teoría</button>
+    <button type="button" data-panel="practica" aria-pressed="false">Práctica</button>
+  </div>
+
+  <!-- ===================== Contenido ===================== -->
+  <main id="contenido" class="contenido" tabindex="-1">
+
+    <!-- ---------- Inicio ---------- -->
+    <article data-vista="inicio" class="portada">
+      <h1>Aprende Git ejecutando Git</h1>
+      <p class="entradilla">Nueve módulos de teoría breve y 50 retos que se resuelven escribiendo órdenes reales en una consola simulada. Cada orden mueve los commits del diagrama, así que siempre ves qué ha pasado.</p>
+      <p><button type="button" id="empezar" class="boton primario grande">Empezar por el primer reto</button></p>
+      <p class="nota">El laboratorio está en modo libre: hay un repositorio preparado para que pruebes lo que quieras. Escribe <code>git log --oneline --graph --all</code> y pulsa Intro.</p>
+
+      <h2>Los colores indican el lugar</h2>
+      <p>Un cambio pasa por cuatro zonas antes de llegar al resto del equipo. Cada una tiene su color, el mismo en los textos y en el diagrama.</p>
+      <dl class="leyenda">
+        <div><dt class="z-trabajo">Directorio de trabajo</dt><dd>Los archivos que editas</dd></div>
+        <div><dt class="z-staging">Staging</dt><dd>Lo elegido para el próximo commit</dd></div>
+        <div><dt class="z-local">Repositorio local</dt><dd>Tus commits, en tu equipo</dd></div>
+        <div><dt class="z-remoto">Remoto</dt><dd>La copia compartida</dd></div>
+      </dl>
+
+      <h2>El recorrido</h2>
+      <ol class="recorrido">
+        <li><a href="#/m1">Fundamentos</a><span>Qué guarda Git y dónde</span><small data-resumen="1"></small></li>
+        <li><a href="#/m2">Git esencial</a><span>Las órdenes de todos los días</span><small data-resumen="2"></small></li>
+        <li><a href="#/m3">Ramas y fusión</a><span>Trabajar en paralelo y reunirlo todo</span><small data-resumen="3"></small></li>
+        <li><a href="#/m4">Historial y rescate</a><span>Deshacer, recuperar e investigar</span><small data-resumen="4"></small></li>
+        <li><a href="#/m5">Trabajo con remotos</a><span>Compartir sin pisarse</span><small data-resumen="5"></small></li>
+        <li><a href="#/m6">Flujos de trabajo</a><span>Ponerse de acuerdo como equipo</span><small data-resumen="6"></small></li>
+        <li><a href="#/m7">Ecosistema GitHub</a><span>Pull requests, Actions, Pages y seguridad</span><small data-resumen="7"></small></li>
+        <li><a href="#/m8">Ecosistema GitLab</a><span>Merge requests, pipelines y entornos</span><small data-resumen="8"></small></li>
+        <li><a href="#/m9">Git avanzado</a><span>Submódulos, worktrees, hooks, LFS y firmas</span><small data-resumen="9"></small></li>
+      </ol>
+    </article>
+
+    <!-- ---------- Módulo 1 ---------- -->
+    <article data-vista="m1" class="modulo" hidden>
+      <h1>Fundamentos</h1>
+      <p class="entradilla">Git guarda la historia de un proyecto en forma de instantáneas. Entender dónde vive cada cosa ahorra casi todos los sustos posteriores.</p>
+      <nav class="apartados" aria-label="Apartados del módulo"></nav>
+
+      <section id="m1-control">
+        <h2>Qué es el control de versiones</h2>
+        <p>Es un sistema que registra los cambios de un conjunto de archivos para poder volver a cualquier versión anterior, saber quién cambió qué y por qué, y trabajar varias personas a la vez sin sobrescribirse.</p>
+        <table>
+          <thead><tr><th>Tipo</th><th>Dónde está la historia</th><th>Ejemplos</th></tr></thead>
+          <tbody>
+            <tr><td>Local</td><td>Solo en un equipo</td><td>RCS, carpetas <code>final_v2</code></td></tr>
+            <tr><td>Centralizado</td><td>En un servidor; sin conexión no hay historia</td><td>Subversion, Perforce</td></tr>
+            <tr><td>Distribuido</td><td>Completa en cada copia</td><td>Git, Mercurial</td></tr>
+          </tbody>
+        </table>
+        <p>Git es distribuido: puedes consultar el historial, crear ramas y hacer commits sin conexión. Lo creó Linus Torvalds en 2005 para el desarrollo de Linux.</p>
+        <h3>Git no es GitHub ni GitLab</h3>
+        <p><strong>Git</strong> es el programa que se ejecuta en tu equipo. <strong>GitHub</strong> y <strong>GitLab</strong> son plataformas web que alojan repositorios de Git y añaden lo que Git no tiene: revisiones de código, gestión de tareas, automatización y permisos.</p>
+        <h3>Qué es un repositorio</h3>
+        <p>Un repositorio es una carpeta con su historia. Lo que lo distingue de una carpeta normal es el directorio oculto <code>.git</code>, donde Git guarda commits, ramas y configuración. Si borras <code>.git</code>, conservas los archivos pero pierdes la historia.</p>
+        <ul>
+          <li><strong>Con árbol de trabajo:</strong> el habitual, con archivos que puedes editar.</li>
+          <li><strong>Desnudo (<code>--bare</code>):</strong> solo la historia, sin archivos visibles. Es lo que hay en el servidor.</li>
+          <li><strong>Monorepo o varios repositorios:</strong> una empresa puede reunir todos sus proyectos en uno o separarlos. Con lo primero, los cambios globales son más fáciles; con lo segundo, cada equipo es más independiente.</li>
+        </ul>
+        <button type="button" class="practicar" data-reto="m1-explorar"></button>
+      </section>
+
+      <section id="m1-zonas">
+        <h2>Las cuatro zonas de Git</h2>
+        <p>Casi todas las órdenes de Git mueven cambios de una zona a otra. Si sabes en qué zona estás, sabes qué orden necesitas.</p>
+        <figure class="esquema" aria-label="Órdenes que mueven cambios entre las cuatro zonas de Git">
+          <div class="cabeza z-trabajo">Directorio de trabajo</div>
+          <div class="cabeza z-staging">Staging</div>
+          <div class="cabeza z-local">Repositorio local</div>
+          <div class="cabeza z-remoto">Remoto</div>
+          <div class="flecha ida" style="grid-column: 1 / 3"><code>git add</code></div>
+          <div class="flecha ida" style="grid-column: 2 / 4"><code>git commit</code></div>
+          <div class="flecha ida" style="grid-column: 3 / 5"><code>git push</code></div>
+          <div class="flecha vuelta" style="grid-column: 3 / 5"><code>git fetch</code></div>
+          <div class="flecha vuelta" style="grid-column: 2 / 4"><code>git restore --staged</code></div>
+          <div class="flecha vuelta" style="grid-column: 1 / 3"><code>git restore</code></div>
+          <div class="flecha vuelta" style="grid-column: 1 / 4"><code>git switch</code></div>
+          <div class="flecha vuelta" style="grid-column: 1 / 5"><code>git pull</code></div>
+        </figure>
+        <ul>
+          <li><b class="z-trabajo">Directorio de trabajo:</b> los archivos tal y como están en tu disco.</li>
+          <li><b class="z-staging">Staging</b> (o <em>index</em>): la lista de cambios que entrarán en el próximo commit. Permite guardar solo una parte de lo que has tocado.</li>
+          <li><b class="z-local">Repositorio local:</b> los commits ya guardados, dentro de <code>.git</code>.</li>
+          <li><b class="z-remoto">Repositorio remoto:</b> la copia en GitHub, GitLab u otro servidor, con la que se sincroniza el equipo.</li>
+        </ul>
+        <button type="button" class="practicar" data-reto="m1-primer-commit"></button>
+      </section>
+
+      <section id="m1-commits">
+        <h2>Commits, ramas y HEAD</h2>
+        <p>Un <strong>commit</strong> es una instantánea completa del proyecto, no una lista de diferencias. Incluye autoría, fecha, mensaje y un enlace a su commit padre. Todo ello se resume en un <strong>hash</strong>: si cambia una sola coma, el hash es otro. Por eso un commit nunca se modifica; como mucho, se sustituye.</p>
+        <p>Una <strong>rama</strong> es un nombre que apunta a un commit y avanza con cada commit nuevo. <strong>HEAD</strong> indica dónde estás: normalmente señala una rama, y la rama señala un commit.</p>
+        <figure data-grafo="ff-antes"></figure>
+        <p class="nota">Cuando HEAD apunta directamente a un commit, y no a una rama, se habla de «HEAD desacoplada» (<em>detached HEAD</em>). No es un error, pero los commits que hagas ahí no pertenecen a ninguna rama hasta que crees una.</p>
+        <button type="button" class="practicar" data-reto="m1-head"></button>
+      </section>
+    </article>
+
+    <!-- ---------- Módulo 2 ---------- -->
+    <article data-vista="m2" class="modulo" hidden>
+      <h1>Git esencial</h1>
+      <p class="entradilla">Con una docena de órdenes se cubre el día a día. El ciclo es siempre el mismo: editar, revisar, preparar y guardar.</p>
+      <nav class="apartados" aria-label="Apartados del módulo"></nav>
+
+      <section id="m2-config">
+        <h2>Configurar Git</h2>
+        <p>Cada commit lleva tu nombre y tu correo, así que Git los pide antes del primero. La configuración tiene tres niveles y gana el más específico: sistema, usuario (<code>--global</code>) y repositorio (<code>--local</code>).</p>
+        <pre><code>git config --global user.name "Ada Lovelace"
+git config --global user.email "ada@ejemplo.com"
+git config --global init.defaultBranch main
+git config --global core.editor "code --wait"   # editor para los mensajes
+git config --global alias.st status             # ahora existe git st
+git config list                                 # comprueba el resultado</code></pre>
+        <p class="nota">Desde Git 2.46 existe también la forma <code>git config set</code>, <code>get</code>, <code>list</code> y <code>unset</code>. La sintaxis clásica sigue funcionando.</p>
+        <button type="button" class="practicar" data-reto="m2-config"></button>
+      </section>
+
+      <section id="m2-ciclo">
+        <h2>El ciclo status, add, commit</h2>
+        <p><code>git status</code> es la orden más útil de todas: dice qué ha cambiado, en qué zona está y qué puedes hacer. Un archivo nuevo empieza <strong>sin seguimiento</strong>; tras el primer <code>git add</code>, Git lo vigila.</p>
+        <pre><code>git status                      # ¿qué ha cambiado?
+git add index.html estilos.css  # prepara archivos concretos
+git add .                       # o todo lo de esta carpeta
+git add -p                      # o fragmento a fragmento
+git commit -m "feat: añade portada"
+git commit --amend              # corrige el último commit</code></pre>
+        <p>Un buen commit cuenta <strong>una sola cosa</strong> y se puede deshacer sin arrastrar otras. Escribe el mensaje en imperativo o presente y explica el porqué en el cuerpo cuando no sea evidente.</p>
+        <p class="ojo"><code>--amend</code> crea un commit nuevo que sustituye al anterior. Úsalo solo si aún no lo has compartido.</p>
+        <button type="button" class="practicar" data-reto="m2-add"></button>
+      </section>
+
+      <section id="m2-gitignore">
+        <h2>Ignorar archivos con .gitignore</h2>
+        <p>Dependencias, archivos generados y credenciales no deben entrar en el repositorio. Se excluyen en un archivo <code>.gitignore</code>, que sí se guarda con el proyecto.</p>
+        <pre><code># Dependencias y resultados de compilación
+node_modules/
+dist/
+
+# Credenciales
+.env
+*.pem
+
+# Todos los .log, salvo este
+*.log
+!importante.log</code></pre>
+        <ul>
+          <li>La barra final (<code>dist/</code>) limita la regla a carpetas.</li>
+          <li>La barra inicial (<code>/config.js</code>) la ancla a la raíz.</li>
+          <li><code>**</code> atraviesa carpetas: <code>docs/**/*.pdf</code>.</li>
+          <li><code>!</code> recupera algo excluido por una regla anterior.</li>
+        </ul>
+        <p class="ojo"><code>.gitignore</code> no afecta a los archivos que ya tienen seguimiento. Para esos, usa <code>git rm --cached</code>.</p>
+        <button type="button" class="practicar" data-reto="m2-gitignore"></button>
+      </section>
+
+      <section id="m2-diff">
+        <h2>Comparar con diff</h2>
+        <p><code>git diff</code> compara dos zonas. La pregunta clave es cuáles:</p>
+        <table>
+          <thead><tr><th>Orden</th><th>Compara</th></tr></thead>
+          <tbody>
+            <tr><td><code>git diff</code></td><td><b class="z-trabajo">Trabajo</b> con <b class="z-staging">staging</b></td></tr>
+            <tr><td><code>git diff --staged</code></td><td><b class="z-staging">Staging</b> con el último <b class="z-local">commit</b></td></tr>
+            <tr><td><code>git diff HEAD</code></td><td><b class="z-trabajo">Trabajo</b> con el último <b class="z-local">commit</b></td></tr>
+            <tr><td><code>git diff main...rama</code></td><td>Lo que <code>rama</code> aporta desde que se separó de <code>main</code></td></tr>
+          </tbody>
+        </table>
+        <p>En la salida, las líneas con <code>-</code> desaparecen y las líneas con <code>+</code> aparecen. La cabecera <code>@@ -1,5 +1,5 @@</code> indica qué líneas se muestran de cada versión.</p>
+        <button type="button" class="practicar" data-reto="m2-diff"></button>
+      </section>
+
+      <section id="m2-restore">
+        <h2>Recuperar con restore</h2>
+        <p><code>git restore</code> devuelve archivos a un estado anterior. Sustituye a los antiguos usos de <code>git checkout -- archivo</code> y <code>git reset HEAD archivo</code>, que siguen siendo válidos.</p>
+        <pre><code>git restore app.js                  # descarta cambios sin preparar
+git restore --staged app.js         # lo saca del staging, sin perder nada
+git restore --source=HEAD~2 app.js  # trae la versión de hace dos commits</code></pre>
+        <p class="ojo">La primera forma borra trabajo que Git nunca llegó a guardar. No hay reflog que lo recupere.</p>
+        <button type="button" class="practicar" data-reto="m2-restore"></button>
+      </section>
+
+      <section id="m2-rm">
+        <h2>Borrar y mover archivos</h2>
+        <pre><code>git rm viejo.js            # borra el archivo y prepara el borrado
+git rm --cached .env       # deja de seguirlo, pero lo conserva en disco
+git mv util.js utils.js    # renombra y prepara el cambio</code></pre>
+        <p>Git no guarda los renombrados como tales: los deduce cuando un archivo desaparece y otro muy parecido aparece en el mismo commit. Por eso conviene mover y editar en commits separados.</p>
+        <button type="button" class="practicar" data-reto="m2-rm"></button>
+      </section>
+
+      <section id="m2-log">
+        <h2>Leer el historial</h2>
+        <pre><code>git log --oneline --graph --all    # todo el árbol, resumido
+git log -p -- login.js             # cambios de un archivo
+git log --author="Ana" --grep=fix  # por persona y por mensaje
+git log -S "calcularIva"           # commits que añadieron o quitaron ese texto
+git show a1b2c3d                   # un commit completo</code></pre>
+        <p>Puedes referirte a un commit por su hash abreviado o de forma relativa: <code>HEAD~1</code> es el anterior, <code>HEAD~3</code> el de tres pasos atrás, y <code>HEAD^2</code> el segundo padre de un commit de fusión.</p>
+        <button type="button" class="practicar" data-reto="m2-log"></button>
+      </section>
+    </article>
+
+    <!-- ---------- Módulo 3 ---------- -->
+    <article data-vista="m3" class="modulo" hidden>
+      <h1>Ramas y fusión</h1>
+      <p class="entradilla">Crear una rama en Git es instantáneo, porque solo se escribe un puntero. Lo interesante viene al reunir el trabajo.</p>
+      <nav class="apartados" aria-label="Apartados del módulo"></nav>
+
+      <section id="m3-ramas">
+        <h2>Crear y cambiar de rama</h2>
+        <pre><code>git branch                     # lista las ramas
+git switch -c feature/login    # crea una y cambia a ella
+git switch main                # vuelve a main
+git switch -                   # vuelve a la rama anterior
+git branch -d feature/login    # borra una rama ya fusionada
+git branch -m nombre-nuevo     # renombra la actual</code></pre>
+        <p><code>git switch</code> se ocupa solo de las ramas y <code>git restore</code> solo de los archivos. <code>git checkout</code>, más antiguo, hace ambas cosas; lo verás en muchos tutoriales.</p>
+        <button type="button" class="practicar" data-reto="m3-rama"></button>
+      </section>
+
+      <section id="m3-merge">
+        <h2>Fusionar con merge</h2>
+        <p>La fusión se lanza desde la rama que recibe los cambios. Hay dos casos.</p>
+        <h3>Fast-forward</h3>
+        <p>Si <code>main</code> no ha avanzado desde que nació la rama, no hay nada que combinar: Git adelanta el puntero.</p>
+        <div class="par"><figure data-grafo="ff-antes"></figure><figure data-grafo="ff-despues"></figure></div>
+        <button type="button" class="practicar" data-reto="m3-ff"></button>
+        <h3>A tres bandas</h3>
+        <p>Si ambas ramas han avanzado, Git compara tres versiones (las dos puntas y su antepasado común) y crea un <strong>commit de fusión</strong> con dos padres.</p>
+        <div class="par"><figure data-grafo="tres-antes"></figure><figure data-grafo="tres-despues"></figure></div>
+        <pre><code>git merge feature             # fast-forward si es posible
+git merge --no-ff feature     # crea siempre un commit de fusión
+git merge --ff-only feature   # falla si no es fast-forward
+git merge --squash feature    # junta los cambios en staging</code></pre>
+        <button type="button" class="practicar" data-reto="m3-tres-bandas"></button>
+      </section>
+
+      <section id="m3-conflictos">
+        <h2>Resolver conflictos</h2>
+        <p>Hay conflicto cuando las dos ramas cambian las mismas líneas de forma distinta. Git no elige por ti: escribe ambas versiones en el archivo y espera.</p>
+        <pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+Tienda de libros en Sevilla
+=======
+Tu librería de barrio
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/titulo</code></pre>
+        <ol>
+          <li>Abre el archivo. Arriba está tu versión (HEAD) y abajo la que llega.</li>
+          <li>Deja el texto definitivo, que puede ser una mezcla, y borra los tres marcadores.</li>
+          <li>Marca el archivo como resuelto con <code>git add</code>.</li>
+          <li>Termina con <code>git commit</code>, o cancela todo con <code>git merge --abort</code>.</li>
+        </ol>
+        <p class="nota">Con <code>git config --global merge.conflictStyle zdiff3</code> los marcadores incluyen también la versión original, lo que ayuda a entender qué quiso hacer cada lado.</p>
+        <button type="button" class="practicar" data-reto="m3-conflicto"></button>
+      </section>
+
+      <section id="m3-rebase">
+        <h2>Reaplicar con rebase</h2>
+        <p><code>git rebase main</code> toma los commits de tu rama y los vuelve a crear, uno a uno, encima de la punta de <code>main</code>. El resultado es una línea recta, como si hubieras empezado hoy.</p>
+        <div class="par"><figure data-grafo="tres-antes"></figure><figure data-grafo="rebase-despues"></figure></div>
+        <p>Los commits nuevos tienen otro hash aunque el contenido sea el mismo. De ahí la regla de oro:</p>
+        <p class="ojo">No hagas rebase de commits que otras personas ya tengan. Reescribir historia compartida obliga a todo el mundo a reconciliarla.</p>
+        <table>
+          <thead><tr><th></th><th>merge</th><th>rebase</th></tr></thead>
+          <tbody>
+            <tr><th>Historial</th><td>Fiel a lo que ocurrió, con bifurcaciones</td><td>Lineal y fácil de leer</td></tr>
+            <tr><th>Hashes</th><td>Se conservan</td><td>Cambian</td></tr>
+            <tr><th>Conflictos</th><td>Se resuelven una vez</td><td>Pueden aparecer en cada commit</td></tr>
+            <tr><th>Úsalo para</th><td>Integrar ramas compartidas</td><td>Actualizar tu rama antes de compartirla</td></tr>
+          </tbody>
+        </table>
+        <button type="button" class="practicar" data-reto="m3-rebase"></button>
+      </section>
+
+      <section id="m3-interactivo">
+        <h2>Rebase interactivo</h2>
+        <p><code>git rebase -i HEAD~4</code> abre una lista con los últimos cuatro commits y te deja decidir qué hacer con cada uno antes de reaplicarlos.</p>
+        <table>
+          <thead><tr><th>Acción</th><th>Efecto</th></tr></thead>
+          <tbody>
+            <tr><td><code>pick</code></td><td>Conserva el commit</td></tr>
+            <tr><td><code>reword</code></td><td>Lo conserva, pero cambia el mensaje</td></tr>
+            <tr><td><code>edit</code></td><td>Se detiene para que lo modifiques</td></tr>
+            <tr><td><code>squash</code></td><td>Lo une al anterior y junta los mensajes</td></tr>
+            <tr><td><code>fixup</code></td><td>Lo une al anterior y descarta su mensaje</td></tr>
+            <tr><td><code>drop</code></td><td>Lo elimina</td></tr>
+          </tbody>
+        </table>
+        <p>Mover una línea cambia el orden de los commits. Si ya sabes a qué commit pertenece un arreglo, <code>git commit --fixup=&lt;hash&gt;</code> seguido de <code>git rebase -i --autosquash</code> lo coloca solo.</p>
+        <button type="button" class="practicar" data-reto="m3-rebase-i"></button>
+      </section>
+
+      <section id="m3-cherry">
+        <h2>Copiar un commit con cherry-pick</h2>
+        <p>Trae a la rama actual los cambios de un commit concreto, sin fusionar el resto. Es habitual para llevar un arreglo a una versión ya publicada.</p>
+        <figure data-grafo="cherry"></figure>
+        <pre><code>git cherry-pick a1b2c3d      # un commit
+git cherry-pick A..B         # un rango, sin incluir A
+git cherry-pick -x a1b2c3d   # anota el commit de origen</code></pre>
+        <button type="button" class="practicar" data-reto="m3-cherry"></button>
+      </section>
+
+      <section id="m3-stash">
+        <h2>Aparcar cambios con stash</h2>
+        <p>Guarda en una pila lo que tienes a medias y deja la carpeta limpia. Sirve para cambiar de rama un momento sin hacer un commit de relleno.</p>
+        <pre><code>git stash push -m "formulario a medias"
+git stash -u            # incluye los archivos nuevos
+git stash list
+git stash pop           # recupera lo último y lo saca
+git stash apply stash@{1}   # recupera otro, sin quitarlo</code></pre>
+        <button type="button" class="practicar" data-reto="m3-stash"></button>
+      </section>
+
+      <section id="m3-tags">
+        <h2>Etiquetar versiones con tag</h2>
+        <p>Un tag es un nombre fijo para un commit: a diferencia de una rama, no avanza. Los <strong>anotados</strong> guardan autoría, fecha y mensaje, y son los recomendados para publicar versiones.</p>
+        <pre><code>git tag -a v1.4.0 -m "Versión 1.4.0"   # anotado
+git tag v1.4.0-beta                     # ligero
+git push origin v1.4.0                  # los tags se suben aparte</code></pre>
+        <p>El <strong>versionado semántico</strong> usa <code>MAYOR.MENOR.PARCHE</code>: sube el primero si rompes compatibilidad, el segundo si añades funciones y el tercero si solo corriges errores.</p>
+        <button type="button" class="practicar" data-reto="m3-tag"></button>
+      </section>
+    </article>
+
+    <!-- ---------- Módulo 4 ---------- -->
+    <article data-vista="m4" class="modulo" hidden>
+      <h1>Historial y rescate</h1>
+      <p class="entradilla">Casi nada de lo que se guarda en un commit se pierde de verdad. Aquí están las herramientas para deshacer, recuperar e investigar.</p>
+      <nav class="apartados" aria-label="Apartados del módulo"></nav>
+
+      <section id="m4-reset">
+        <h2>Mover la rama con reset</h2>
+        <p><code>git reset</code> lleva la rama actual a otro commit. La diferencia entre sus tres modos es hasta dónde llega el cambio:</p>
+        <table>
+          <thead><tr><th>Modo</th><th class="z-local">Rama</th><th class="z-staging">Staging</th><th class="z-trabajo">Trabajo</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td><code>--soft</code></td><td>Se mueve</td><td>Intacto</td><td>Intacto</td><td>Rehacer o juntar commits</td></tr>
+            <tr><td><code>--mixed</code></td><td>Se mueve</td><td>Se vacía</td><td>Intacto</td><td>Repartir cambios de otra forma (por defecto)</td></tr>
+            <tr><td><code>--hard</code></td><td>Se mueve</td><td>Se vacía</td><td>Se sobrescribe</td><td>Descartarlo todo</td></tr>
+          </tbody>
+        </table>
+        <figure data-grafo="reset"></figure>
+        <p class="ojo"><code>--hard</code> destruye los cambios sin confirmar. Los commits se pueden rescatar con el reflog; lo que nunca fue commit, no.</p>
+        <button type="button" class="practicar" data-reto="m4-soft"></button>
+        <button type="button" class="practicar" data-reto="m4-mixed"></button>
+      </section>
+
+      <section id="m4-reflog">
+        <h2>La red de seguridad: reflog</h2>
+        <p>Git anota cada movimiento de HEAD: commits, cambios de rama, resets y rebases. Aunque un commit ya no pertenezca a ninguna rama, el reflog recuerda su hash.</p>
+        <pre><code>git reflog                      # diario de movimientos
+git reset --hard HEAD@{1}       # vuelve a donde estabas hace un paso
+git switch -c rescate a1b2c3d   # o crea una rama en el commit perdido</code></pre>
+        <p class="nota">El reflog es local y caduca: por defecto, 90 días, o 30 para los commits a los que ya no llega ninguna rama.</p>
+        <button type="button" class="practicar" data-reto="m4-reflog"></button>
+      </section>
+
+      <section id="m4-revert">
+        <h2>Deshacer en público con revert</h2>
+        <p><code>git revert</code> crea un commit nuevo con los cambios contrarios. No reescribe nada, así que es la forma correcta de deshacer algo que ya está en una rama compartida.</p>
+        <figure data-grafo="revert"></figure>
+        <pre><code>git revert a1b2c3d          # anula un commit
+git revert -m 1 f0e1d2c     # anula una fusión, conservando la línea principal
+git revert --no-commit A..B # prepara varios y haz un solo commit</code></pre>
+        <h3>¿Qué uso para deshacer?</h3>
+        <table>
+          <thead><tr><th>Quiero deshacer…</th><th>Orden</th></tr></thead>
+          <tbody>
+            <tr><td>Cambios sin preparar en un archivo</td><td><code>git restore archivo</code></td></tr>
+            <tr><td>Un <code>git add</code></td><td><code>git restore --staged archivo</code></td></tr>
+            <tr><td>El mensaje o el contenido del último commit</td><td><code>git commit --amend</code></td></tr>
+            <tr><td>Commits que no he compartido</td><td><code>git reset</code></td></tr>
+            <tr><td>Commits ya publicados</td><td><code>git revert</code></td></tr>
+            <tr><td>Un reset o un rebase equivocado</td><td><code>git reflog</code> y <code>git reset --hard</code></td></tr>
+          </tbody>
+        </table>
+        <button type="button" class="practicar" data-reto="m4-revert"></button>
+      </section>
+
+      <section id="m4-bisect">
+        <h2>Encontrar el fallo con bisect</h2>
+        <p>Si algo funcionaba y ahora no, <code>git bisect</code> hace una búsqueda binaria entre un commit bueno y uno malo. Entre mil commits, basta con probar unos diez.</p>
+        <pre><code>git bisect start
+git bisect bad              # el actual falla
+git bisect good v1.0        # este funcionaba
+# prueba, y responde good o bad en cada parada
+git bisect run npm test     # o deja que las pruebas respondan por ti
+git bisect reset            # vuelve a tu rama</code></pre>
+        <button type="button" class="practicar" data-reto="m4-bisect"></button>
+      </section>
+
+      <section id="m4-blame">
+        <h2>Entender una línea con blame</h2>
+        <p><code>git blame</code> indica qué commit dejó cada línea como está. Pese al nombre, su utilidad no es buscar culpables, sino encontrar el mensaje que explica el motivo.</p>
+        <pre><code>git blame envio.js
+git blame -L 10,20 envio.js   # solo esas líneas
+git blame -w -C envio.js      # ignora espacios y detecta código movido</code></pre>
+        <p class="nota">Si un commit solo cambió el formato, añádelo a un archivo y configúralo en <code>blame.ignoreRevsFile</code>. GitHub y GitLab respetan <code>.git-blame-ignore-revs</code>.</p>
+        <button type="button" class="practicar" data-reto="m4-blame"></button>
+      </section>
+    </article>
+
+    <!-- ---------- Módulo 5 ---------- -->
+    <article data-vista="m5" class="modulo" hidden>
+      <h1>Trabajo con remotos</h1>
+      <p class="entradilla">Un remoto es otra copia del repositorio con la que intercambias commits. Git nunca se sincroniza solo: lo haces tú, cuando quieres.</p>
+      <nav class="apartados" aria-label="Apartados del módulo"></nav>
+
+      <section id="m5-clone">
+        <h2>Clonar y conectar</h2>
+        <p><code>git clone</code> descarga toda la historia, crea el remoto <code>origin</code> y deja lista la rama principal. Si el proyecto ya existe en tu equipo, conéctalo con <code>git remote add</code>.</p>
+        <pre><code>git clone https://github.com/equipo/tienda.git
+git clone git@gitlab.com:equipo/tienda.git   # por SSH
+git remote -v                                # a dónde apunta cada remoto
+git remote add upstream https://github.com/original/tienda.git</code></pre>
+        <p>Por convención, <code>origin</code> es tu copia y <code>upstream</code> el proyecto original del que hiciste un <em>fork</em>.</p>
+        <table>
+          <thead><tr><th>Acceso</th><th>Ventajas</th><th>Autenticación</th></tr></thead>
+          <tbody>
+            <tr><td>HTTPS</td><td>Funciona detrás de casi cualquier cortafuegos</td><td>Token personal o gestor de credenciales, nunca tu contraseña</td></tr>
+            <tr><td>SSH</td><td>No pide nada una vez configurado</td><td>Clave pública subida a tu cuenta</td></tr>
+          </tbody>
+        </table>
+        <button type="button" class="practicar" data-reto="m5-clone"></button>
+      </section>
+
+      <section id="m5-push">
+        <h2>Publicar con push</h2>
+        <p>La primera vez, <code>-u</code> enlaza tu rama con la remota. A partir de ahí basta con <code>git push</code> y <code>git status</code> te dirá si vas por delante o por detrás.</p>
+        <pre><code>git push -u origin main
+git push                              # las siguientes veces
+git push origin --delete rama-vieja   # borra una rama remota
+git config --global push.autoSetupRemote true   # -u automático</code></pre>
+        <button type="button" class="practicar" data-reto="m5-push"></button>
+      </section>
+
+      <section id="m5-fetch">
+        <h2>Descargar sin riesgo con fetch</h2>
+        <p><code>git fetch</code> actualiza las ramas de rastreo, como <code>origin/main</code>, y no toca nada tuyo. Es siempre seguro, y te permite mirar antes de integrar.</p>
+        <figure data-grafo="fetch"></figure>
+        <pre><code>git fetch --prune                       # descarga y olvida ramas ya borradas
+git log --oneline main..origin/main     # qué me falta
+git merge origin/main                   # integrarlo</code></pre>
+        <button type="button" class="practicar" data-reto="m5-fetch"></button>
+      </section>
+
+      <section id="m5-pull">
+        <h2>Descargar e integrar con pull</h2>
+        <p><code>git pull</code> es un <code>fetch</code> seguido de una integración. Si tu rama y la remota han divergido, Git te pide que elijas cómo unirlas:</p>
+        <pre><code>git pull --no-rebase   # crea un commit de fusión
+git pull --rebase      # coloca tus commits encima de los remotos
+git pull --ff-only     # solo acepta avanzar en línea recta
+git config --global pull.rebase true   # decide una vez para siempre</code></pre>
+        <p>Para ponerte al día en tu propia rama, <code>--rebase</code> evita llenar el historial de «Merge branch 'main' of…».</p>
+        <button type="button" class="practicar" data-reto="m5-pull-rebase"></button>
+      </section>
+
+      <section id="m5-force">
+        <h2>Reescribir lo publicado</h2>
+        <p>Si haces <code>--amend</code> o <code>rebase</code> en una rama ya subida, el remoto rechazará el push. Para sobrescribirla hay dos opciones muy distintas:</p>
+        <table>
+          <thead><tr><th>Opción</th><th>Qué hace</th></tr></thead>
+          <tbody>
+            <tr><td><code>--force</code></td><td>Sobrescribe siempre, aunque borre commits de otra persona</td></tr>
+            <tr><td><code>--force-with-lease</code></td><td>Sobrescribe solo si el remoto sigue como tú lo viste por última vez</td></tr>
+          </tbody>
+        </table>
+        <p class="ojo">Usa siempre <code>--force-with-lease</code>, y solo en tus propias ramas. Las compartidas deberían estar protegidas contra ambos.</p>
+        <button type="button" class="practicar" data-reto="m5-lease"></button>
+      </section>
+    </article>
+
+    <!-- ---------- Módulo 6 ---------- -->
+    <article data-vista="m6" class="modulo" hidden>
+      <h1>Flujos de trabajo</h1>
+      <p class="entradilla">Un flujo de trabajo es un acuerdo sobre qué ramas existen, cuánto duran y cómo llega el código a producción. El mejor es el más sencillo que cubra tus necesidades.</p>
+      <nav class="apartados" aria-label="Apartados del módulo"></nav>
+
+      <section id="m6-github">
+        <h2>GitHub Flow</h2>
+        <p>Una sola rama permanente, <code>main</code>, siempre lista para desplegar. Cada cambio nace en una rama corta, se revisa en un pull request y se fusiona.</p>
+        <figure data-grafo="flujo-github"></figure>
+        <p><strong>Encaja si</strong> publicas a menudo y solo mantienes una versión. Es un buen punto de partida para casi cualquier equipo web.</p>
+        <button type="button" class="practicar" data-reto="m6-github-flow"></button>
+      </section>
+
+      <section id="m6-gitflow">
+        <h2>Git Flow</h2>
+        <p>Dos ramas permanentes: <code>main</code> guarda lo publicado y <code>develop</code> reúne lo que irá en la próxima versión. Las acompañan ramas temporales <code>feature/</code>, <code>release/</code> y <code>hotfix/</code>.</p>
+        <figure data-grafo="flujo-gitflow"></figure>
+        <p><strong>Encaja si</strong> publicas versiones numeradas y das soporte a varias: aplicaciones de escritorio, móviles o librerías. Su propio autor desaconseja usarlo en webs con despliegue continuo.</p>
+        <button type="button" class="practicar" data-reto="m6-git-flow"></button>
+      </section>
+
+      <section id="m6-gitlab">
+        <h2>GitLab Flow</h2>
+        <p>Parte de GitHub Flow y le añade ramas de entorno, como <code>preproduccion</code> y <code>produccion</code>, o ramas de versión. Los cambios siempre bajan en la misma dirección.</p>
+        <figure data-grafo="flujo-gitlab"></figure>
+        <p><strong>Encaja si</strong> no decides tú el momento de desplegar: ventanas de mantenimiento, validaciones externas o varios entornos con aprobación.</p>
+        <button type="button" class="practicar" data-reto="m6-gitlab-flow"></button>
+      </section>
+
+      <section id="m6-trunk">
+        <h2>Trunk-Based Development</h2>
+        <p>Todo el equipo integra en <code>main</code> al menos una vez al día, con ramas que duran horas. El código sin terminar viaja oculto tras <em>feature flags</em> (interruptores de configuración).</p>
+        <figure data-grafo="flujo-trunk"></figure>
+        <p><strong>Encaja si</strong> tienes pruebas automáticas fiables. Sin ellas, los errores llegan a todo el mundo con la misma rapidez que las mejoras.</p>
+        <button type="button" class="practicar" data-reto="m6-trunk"></button>
+      </section>
+
+      <section id="m6-comparar">
+        <h2>Cómo elegir</h2>
+        <table>
+          <thead><tr><th>Flujo</th><th>Ramas permanentes</th><th>Vida de una rama</th><th>Despliegue</th></tr></thead>
+          <tbody>
+            <tr><th>GitHub Flow</th><td>1</td><td>Días</td><td>Tras cada fusión</td></tr>
+            <tr><th>Git Flow</th><td>2</td><td>Semanas</td><td>Por versiones</td></tr>
+            <tr><th>GitLab Flow</th><td>1 más una por entorno</td><td>Días</td><td>Promoción entre entornos</td></tr>
+            <tr><th>Trunk-Based</th><td>1</td><td>Horas</td><td>Continuo</td></tr>
+          </tbody>
+        </table>
+        <button type="button" class="practicar" data-reto="m6-elegir"></button>
+      </section>
+    </article>
+
+    <!-- ---------- Módulo 7 ---------- -->
+    <article data-vista="m7" class="modulo" hidden>
+      <h1>Ecosistema GitHub</h1>
+      <p class="entradilla">GitHub rodea a Git de todo lo que necesita un proyecto: planificación, revisión, automatización, publicación y seguridad.</p>
+      <nav class="apartados" aria-label="Apartados del módulo"></nav>
+
+      <section id="m7-repos">
+        <h2>Repositorios y ramas protegidas</h2>
+        <p>Un repositorio puede ser público, privado o interno (en empresas). GitHub reconoce ciertos archivos y los usa en su interfaz:</p>
+        <ul>
+          <li><code>README.md</code>: la portada del proyecto.</li>
+          <li><code>LICENSE</code>: qué pueden hacer otras personas con el código. Sin licencia, nadie tiene permiso para reutilizarlo.</li>
+          <li><code>CONTRIBUTING.md</code> y <code>SECURITY.md</code>: cómo colaborar y cómo avisar de un fallo de seguridad.</li>
+        </ul>
+        <p>Un <strong>fork</strong> es una copia del repositorio en tu cuenta. Es la vía habitual para proponer cambios a un proyecto en el que no tienes permiso de escritura.</p>
+        <h3>Protección de ramas</h3>
+        <p>Las <strong>reglas de protección</strong> (<em>branch protection rules</em>) impiden cambios directos en ramas importantes. Los <strong>rulesets</strong> son su evolución: se pueden combinar varios, aplicar a toda la organización y probar en modo evaluación. Lo habitual es exigir:</p>
+        <ul>
+          <li>Pull request con una o más aprobaciones.</li>
+          <li>Comprobaciones de CI superadas y rama actualizada.</li>
+          <li>Conversaciones resueltas, historial lineal o commits firmados.</li>
+          <li>Prohibición de <em>force push</em> y de borrar la rama.</li>
+        </ul>
+        <button type="button" class="practicar" data-reto="m7-protegida"></button>
+      </section>
+
+      <section id="m7-issues">
+        <h2>Issues y Projects</h2>
+        <p>Los <strong>issues</strong> registran errores, ideas y tareas. Admiten etiquetas, responsables, hitos, tipos, subissues y dependencias entre ellos. Las plantillas en <code>.github/ISSUE_TEMPLATE/</code> guían a quien informa.</p>
+        <p><strong>Projects</strong> reúne issues y pull requests en una tabla, un tablero Kanban o una hoja de ruta, con campos propios (prioridad, estimación, iteración) y automatizaciones, como pasar una tarjeta a «Hecho» al cerrar su issue.</p>
+        <p>Para enlazar código y tareas, escribe una palabra clave en la descripción del pull request. Al fusionarlo en la rama principal, el issue se cierra solo:</p>
+        <pre><code data-lenguaje="texto">Closes #41
+Fixes equipo/api#12</code></pre>
+      </section>
+
+      <section id="m7-prs">
+        <h2>Pull requests y revisiones de código</h2>
+        <p>Un <strong>pull request</strong> (PR) propone fusionar una rama y abre una conversación sobre ella. Reúne la descripción, los commits, el diff, las comprobaciones automáticas y la revisión.</p>
+        <p>Al revisar puedes comentar líneas concretas, <strong>sugerir</strong> un cambio que se aplica con un clic, y terminar de tres maneras: comentar, aprobar o solicitar cambios. Los PR en <strong>borrador</strong> avisan de que aún no están listos.</p>
+        <table>
+          <thead><tr><th>Botón de fusión</th><th>Resultado en main</th></tr></thead>
+          <tbody>
+            <tr><td>Create a merge commit</td><td>Todos los commits y uno de fusión</td></tr>
+            <tr><td>Squash and merge</td><td>Un único commit con todo</td></tr>
+            <tr><td>Rebase and merge</td><td>Los commits, reaplicados en línea recta</td></tr>
+          </tbody>
+        </table>
+        <p>En repositorios con mucho movimiento, la <strong>cola de fusión</strong> (<em>merge queue</em>) prueba cada PR junto con los que van delante antes de integrarlo. También puedes pedir una primera revisión a <strong>Copilot</strong>: ahorra tiempo en detalles, pero no sustituye a la de una persona.</p>
+        <button type="button" class="practicar" data-reto="m7-pr"></button>
+      </section>
+
+      <section id="m7-codeowners">
+        <h2>CODEOWNERS</h2>
+        <p>Asigna responsables a partes del repositorio. Cuando un PR toca esos archivos, GitHub les pide revisión automáticamente, y una regla de protección puede exigir su visto bueno.</p>
+        <pre><code># Se aplica la última regla que coincida
+*               @equipo/desarrollo
+/docs/          @ana
+/pagos/         @equipo/seguridad
+*.sql           @equipo/datos</code></pre>
+        <button type="button" class="practicar" data-reto="m7-codeowners"></button>
+      </section>
+
+      <section id="m7-actions">
+        <h2>GitHub Actions</h2>
+        <p>Automatiza pruebas, compilaciones y despliegues. Los <strong>workflows</strong> son archivos YAML en <code>.github/workflows/</code>, con esta jerarquía:</p>
+        <ul>
+          <li><strong>Evento</strong> (<code>on</code>): qué lo lanza. Un push, un PR, un horario o un botón (<code>workflow_dispatch</code>).</li>
+          <li><strong>Job</strong>: un grupo de pasos en una máquina (<code>runs-on</code>). Los jobs van en paralelo, salvo que uno dependa de otro con <code>needs</code>.</li>
+          <li><strong>Step</strong>: una orden (<code>run</code>) o una acción reutilizable (<code>uses</code>).</li>
+        </ul>
+        <pre><code data-lenguaje="yaml">name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm test</code></pre>
+        <ul>
+          <li>Guarda las credenciales en <strong>Secrets</strong> y léelas con <code>${{ secrets.NOMBRE }}</code>.</li>
+          <li>Da a cada workflow los <code>permissions</code> mínimos.</li>
+          <li>Fija las acciones de terceros a un hash de commit, no a un tag que alguien pueda mover.</li>
+          <li>Para desplegar en la nube, usa OIDC en lugar de guardar claves de larga duración.</li>
+        </ul>
+        <button type="button" class="practicar" data-reto="m7-actions"></button>
+      </section>
+
+      <section id="m7-pages">
+        <h2>GitHub Pages</h2>
+        <p>Publica gratis un sitio estático desde el repositorio. Esta misma página funciona así. Hay dos formas de configurarlo en <em>Settings → Pages</em>:</p>
+        <ul>
+          <li><strong>Desde una rama:</strong> elige <code>main</code> y la carpeta raíz o <code>/docs</code>. Cada push actualiza la web.</li>
+          <li><strong>Con GitHub Actions:</strong> para sitios que necesitan compilarse antes.</li>
+        </ul>
+        <p>La dirección es <code>usuario.github.io/repositorio</code>. Un repositorio llamado <code>usuario.github.io</code> se publica en la raíz, y puedes usar un dominio propio con HTTPS.</p>
+        <p class="nota">Por defecto, Pages procesa la rama con Jekyll, que ignora los archivos y carpetas que empiezan por guion bajo. Si los necesitas, añade un archivo vacío <code>.nojekyll</code>.</p>
+      </section>
+
+      <section id="m7-releases">
+        <h2>Releases y Packages</h2>
+        <p>Una <strong>release</strong> es una versión publicada sobre un tag, con notas y archivos descargables. GitHub puede redactar las notas a partir de los PR fusionados.</p>
+        <p><strong>Packages</strong> aloja dependencias junto al código: npm, Maven, Gradle, NuGet, RubyGems e imágenes de contenedor en <code>ghcr.io</code>. Un workflow puede publicarlas con el <code>GITHUB_TOKEN</code>, sin credenciales adicionales.</p>
+        <button type="button" class="practicar" data-reto="m7-release"></button>
+      </section>
+
+      <section id="m7-codespaces">
+        <h2>Codespaces</h2>
+        <p>Un entorno de desarrollo completo en la nube, accesible desde el navegador o VS Code. Se describe en <code>.devcontainer/devcontainer.json</code>, de modo que todo el equipo trabaja con las mismas herramientas y versiones.</p>
+        <pre><code data-lenguaje="texto">{
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "postCreateCommand": "npm install",
+  "forwardPorts": [3000]
+}</code></pre>
+      </section>
+
+      <section id="m7-seguridad">
+        <h2>Seguridad: Dependabot y escaneo de secretos</h2>
+        <p><strong>Dependabot</strong> avisa de dependencias vulnerables y abre pull requests para actualizarlas. Con un archivo de configuración, también mantiene todo al día de forma periódica:</p>
+        <pre><code data-lenguaje="yaml"># .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly</code></pre>
+        <p><strong>Secret scanning</strong> busca credenciales en todo el historial, y la <strong>protección de push</strong> las detiene antes de que lleguen al repositorio. <strong>Code scanning</strong>, con CodeQL, detecta patrones de código inseguros. Son gratuitos en repositorios públicos; en los privados se contratan como GitHub Secret Protection y GitHub Code Security.</p>
+        <p class="ojo">Si una credencial llega a un repositorio, dala por robada. Revócala primero y limpia el historial después.</p>
+        <button type="button" class="practicar" data-reto="m7-secreto"></button>
+      </section>
+    </article>
+
+    <!-- ---------- Módulo 8 ---------- -->
+    <article data-vista="m8" class="modulo" hidden>
+      <h1>Ecosistema GitLab</h1>
+      <p class="entradilla">GitLab reúne en una sola aplicación todo el ciclo de desarrollo, desde la planificación hasta la monitorización, y puedes instalarla en tus propios servidores.</p>
+      <nav class="apartados" aria-label="Apartados del módulo"></nav>
+
+      <section id="m8-grupos">
+        <h2>Grupos y subgrupos</h2>
+        <p>En GitLab, los repositorios se llaman <strong>proyectos</strong> y se organizan en <strong>grupos</strong>, que pueden contener subgrupos hasta 20 niveles. Los permisos, las variables de CI y los runners se heredan hacia abajo.</p>
+        <pre><code data-lenguaje="texto">empresa/                 grupo
+├── web/                 subgrupo
+│   ├── tienda           proyecto
+│   └── blog             proyecto
+└── plataforma/          subgrupo
+    └── infraestructura  proyecto</code></pre>
+        <p>Los roles van de menos a más permisos: Guest, Planner, Reporter, Developer, Maintainer y Owner. Quien es Developer puede crear ramas y merge requests; para tocar ramas protegidas suele hacer falta ser Maintainer.</p>
+      </section>
+
+      <section id="m8-mrs">
+        <h2>Merge requests</h2>
+        <p>Un <strong>merge request</strong> (MR) es el equivalente al pull request. Estas son sus particularidades:</p>
+        <ul>
+          <li>Los comentarios forman <strong>hilos</strong> que se resuelven, y se puede exigir que no quede ninguno abierto.</li>
+          <li>El título con <code>Draft:</code> bloquea la fusión hasta que lo marques como listo.</li>
+          <li>La <strong>fusión automática</strong> espera a que el pipeline termine bien.</li>
+          <li>Los <strong>trenes de fusión</strong> (<em>merge trains</em>) prueban los MR en cola, cada uno sobre el anterior. Requieren un plan de pago, igual que las aprobaciones obligatorias.</li>
+          <li>Se pueden crear desde la terminal con opciones de push:</li>
+        </ul>
+        <pre><code>git push -u origin feature/facturas \
+  -o merge_request.create \
+  -o merge_request.target=main \
+  -o merge_request.title="Listado de facturas"</code></pre>
+        <button type="button" class="practicar" data-reto="m8-mr"></button>
+        <button type="button" class="practicar" data-reto="m8-push-opciones"></button>
+      </section>
+
+      <section id="m8-ci">
+        <h2>GitLab CI/CD</h2>
+        <p>Todo se define en un archivo <code>.gitlab-ci.yml</code> en la raíz del proyecto.</p>
+        <ul>
+          <li>Un <strong>pipeline</strong> se compone de <strong>etapas</strong> (<code>stages</code>), que se ejecutan en orden.</li>
+          <li>Cada etapa contiene <strong>jobs</strong>, que se ejecutan en paralelo. Con <code>needs</code>, un job puede adelantarse sin esperar a la etapa anterior completa.</li>
+          <li>Los <strong>runners</strong> son los agentes que ejecutan los jobs. GitLab.com ofrece los suyos y puedes registrar otros con <code>gitlab-runner</code>.</li>
+        </ul>
+        <pre><code data-lenguaje="yaml">stages: [compilar, probar, desplegar]
+
+default:
+  image: node:24
+  cache:
+    paths: [node_modules/]
+
+compilar:
+  stage: compilar
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    paths: [dist/]
+    expire_in: 1 week
+
+pruebas:
+  stage: probar
+  script: npm test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH</code></pre>
+        <p><code>artifacts</code> pasa resultados de un job a los siguientes. <code>cache</code> solo acelera: puede no estar, y nada debería depender de ella. Con <code>include</code> y los <strong>componentes</strong> del catálogo de CI/CD se reutiliza configuración entre proyectos.</p>
+        <button type="button" class="practicar" data-reto="m8-ci"></button>
+      </section>
+
+      <section id="m8-registro">
+        <h2>Container Registry</h2>
+        <p>Cada proyecto tiene su propio registro de imágenes, en <code>registry.gitlab.com/grupo/proyecto</code>. Dentro de un pipeline, las credenciales ya están disponibles como variables:</p>
+        <pre><code data-lenguaje="yaml">imagen:
+  stage: compilar
+  image: docker:28
+  services: [docker:28-dind]
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA</code></pre>
+        <p>Hay también un registro de paquetes (npm, Maven, PyPI y otros) y políticas de limpieza para no acumular imágenes antiguas.</p>
+      </section>
+
+      <section id="m8-entornos">
+        <h2>Environments y Review Apps</h2>
+        <p>Un <strong>entorno</strong> representa un lugar donde se despliega: preproducción, producción. GitLab guarda qué versión hay en cada uno, quién la desplegó y permite volver a la anterior.</p>
+        <p>Las <strong>Review Apps</strong> son entornos temporales, uno por merge request, para probar un cambio en funcionamiento antes de fusionarlo:</p>
+        <pre><code data-lenguaje="yaml">revisar:
+  stage: desplegar
+  script: ./desplegar.sh "$CI_COMMIT_REF_SLUG"
+  environment:
+    name: review/$CI_COMMIT_REF_SLUG
+    url: https://$CI_COMMIT_REF_SLUG.review.ejemplo.com
+    on_stop: detener
+    auto_stop_in: 3 days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"</code></pre>
+        <p>El job <code>detener</code>, con <code>environment: action: stop</code>, borra el entorno cuando se fusiona el MR.</p>
+      </section>
+
+      <section id="m8-vsa">
+        <h2>Value Stream Analytics</h2>
+        <p>Mide cuánto tarda una idea en llegar a producción y en qué fase se atasca. Divide el recorrido en etapas (issue, planificación, código, pruebas, revisión y preproducción) y calcula el tiempo mediano de cada una.</p>
+        <p>Se complementa con las cuatro métricas DORA: frecuencia de despliegue, tiempo de entrega de cambios, tasa de fallos y tiempo de recuperación. Las etapas personalizadas y parte de las métricas dependen del plan contratado.</p>
+      </section>
+
+      <section id="m8-diferencias">
+        <h2>Diferencias con GitHub</h2>
+        <table>
+          <thead><tr><th></th><th>GitHub</th><th>GitLab</th></tr></thead>
+          <tbody>
+            <tr><th>Propuesta de cambio</th><td>Pull request</td><td>Merge request</td></tr>
+            <tr><th>Organización</th><td>Organizaciones y equipos</td><td>Grupos y subgrupos anidados</td></tr>
+            <tr><th>CI/CD</th><td>Actions: varios workflows, muchas acciones de la comunidad</td><td>Un <code>.gitlab-ci.yml</code> con etapas y componentes</td></tr>
+            <tr><th>Dónde se ejecuta</th><td>Runner</td><td>Runner</td></tr>
+            <tr><th>Web estática</th><td>GitHub Pages</td><td>GitLab Pages, mediante un job</td></tr>
+            <tr><th>Entornos de revisión</th><td>Con acciones o servicios externos</td><td>Review Apps integradas</td></tr>
+            <tr><th>Instalación propia</th><td>GitHub Enterprise Server, de pago</td><td>Community Edition, gratuita y abierta</td></tr>
+            <tr><th>Asistente de IA</th><td>GitHub Copilot</td><td>GitLab Duo</td></tr>
+            <tr><th>CLI oficial</th><td><code>gh</code></td><td><code>glab</code></td></tr>
+            <tr><th>Punto fuerte</th><td>La mayor comunidad de código abierto</td><td>Todo el ciclo en una sola herramienta</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </article>
+
+    <!-- ---------- Módulo 9 ---------- -->
+    <article data-vista="m9" class="modulo" hidden>
+      <h1>Git avanzado</h1>
+      <p class="entradilla">Herramientas para situaciones concretas: dependencias entre repositorios, archivos enormes, varias ramas abiertas a la vez y garantías sobre quién hizo qué.</p>
+      <nav class="apartados" aria-label="Apartados del módulo"></nav>
+
+      <section id="m9-submodulos">
+        <h2>Submódulos</h2>
+        <p>Un submódulo incluye otro repositorio dentro del tuyo, <strong>fijado a un commit concreto</strong>. El proyecto principal no guarda sus archivos, solo la URL (en <code>.gitmodules</code>) y el hash.</p>
+        <pre><code>git submodule add https://github.com/equipo/iconos.git lib/iconos
+git clone --recurse-submodules &lt;url&gt;      # clonar incluyéndolos
+git submodule update --init --recursive   # si ya clonaste sin ellos
+git submodule update --remote             # avanzar a su última versión</code></pre>
+        <p class="nota">Antes de usarlos, valora un gestor de paquetes. Los submódulos compensan cuando necesitas el código fuente exacto y no hay paquete publicado.</p>
+        <button type="button" class="practicar" data-reto="m9-submodulo"></button>
+      </section>
+
+      <section id="m9-worktrees">
+        <h2>Worktrees</h2>
+        <p>Permiten tener varias ramas abiertas a la vez, cada una en su carpeta, con un solo repositorio. Evitan el <code>stash</code>, las recompilaciones al cambiar de rama y las copias clonadas a mano.</p>
+        <pre><code>git worktree add ../tienda-hotfix main      # una rama existente
+git worktree add -b prueba ../tienda-prueba # o una nueva
+git worktree list
+git worktree remove ../tienda-hotfix</code></pre>
+        <p>Una misma rama no puede estar abierta en dos worktrees. Son también una forma cómoda de poner a trabajar en paralelo a varios agentes de programación sin que se pisen.</p>
+        <button type="button" class="practicar" data-reto="m9-worktree"></button>
+      </section>
+
+      <section id="m9-hooks">
+        <h2>Hooks</h2>
+        <p>Son scripts que Git ejecuta en momentos concretos. Si uno de los previos termina con error, la operación se cancela.</p>
+        <table>
+          <thead><tr><th>Hook</th><th>Cuándo</th><th>Uso típico</th></tr></thead>
+          <tbody>
+            <tr><td><code>pre-commit</code></td><td>Antes de crear el commit</td><td>Formato y análisis rápido</td></tr>
+            <tr><td><code>commit-msg</code></td><td>Al escribir el mensaje</td><td>Validar el formato</td></tr>
+            <tr><td><code>pre-push</code></td><td>Antes de subir</td><td>Pruebas</td></tr>
+            <tr><td><code>post-merge</code></td><td>Después de fusionar</td><td>Instalar dependencias</td></tr>
+            <tr><td><code>pre-receive</code></td><td>En el servidor</td><td>Imponer políticas</td></tr>
+          </tbody>
+        </table>
+        <p>La carpeta <code>.git/hooks</code> no se comparte. Para que todo el equipo use los mismos, guárdalos en el repositorio y apunta a ellos:</p>
+        <pre><code>git config core.hooksPath .githooks
+chmod +x .githooks/*          # deben ser ejecutables
+git commit --no-verify        # los salta: no son una medida de seguridad</code></pre>
+        <p class="nota">Desde Git 2.54 los hooks también se pueden definir en la configuración, con <code>hook.&lt;nombre&gt;.event</code> y <code>hook.&lt;nombre&gt;.command</code>.</p>
+        <button type="button" class="practicar" data-reto="m9-hooks"></button>
+      </section>
+
+      <section id="m9-lfs">
+        <h2>Git LFS</h2>
+        <p>Git guarda cada versión completa de los archivos binarios, y un repositorio con vídeos o diseños crece sin control. <strong>Large File Storage</strong> sustituye esos archivos por un puntero de texto y aloja el contenido aparte.</p>
+        <pre><code>git lfs install             # una vez por equipo
+git lfs track "*.psd"       # escribe la regla en .gitattributes
+git add .gitattributes      # no lo olvides
+git lfs ls-files
+git lfs migrate import --include="*.mp4"   # convierte lo ya guardado</code></pre>
+        <p class="ojo"><code>track</code> solo afecta a lo que añadas a partir de ahora, y <code>migrate</code> reescribe el historial. GitHub y GitLab limitan el espacio y la transferencia de LFS según el plan.</p>
+        <button type="button" class="practicar" data-reto="m9-lfs"></button>
+      </section>
+
+      <section id="m9-firma">
+        <h2>Firmar commits con SSH o GPG</h2>
+        <p>El nombre y el correo de un commit se escriben a mano, así que cualquiera puede poner los tuyos. Una firma criptográfica demuestra la autoría, y las plataformas la muestran con la insignia <strong>Verified</strong>.</p>
+        <pre><code># Con la clave SSH que ya usas
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+git config --global commit.gpgsign true
+
+# Con GPG
+gpg --full-generate-key
+git config --global user.signingkey 3AA5C34371567BD2
+
+git log --show-signature</code></pre>
+        <p>Sube la clave pública a tu cuenta indicando que es de firma. GPG aporta caducidad y revocación; SSH es más sencillo y suele bastar.</p>
+        <button type="button" class="practicar" data-reto="m9-firma"></button>
+      </section>
+
+      <section id="m9-convencional">
+        <h2>Conventional Commits</h2>
+        <p>Un formato para los mensajes que entienden tanto las personas como las herramientas. Permite calcular la siguiente versión y generar el registro de cambios de forma automática.</p>
+        <pre><code data-lenguaje="texto">tipo(ámbito): descripción breve
+
+Cuerpo opcional que explica el porqué.
+
+BREAKING CHANGE: qué deja de ser compatible</code></pre>
+        <table>
+          <thead><tr><th>Tipo</th><th>Cuándo</th><th>Versión</th></tr></thead>
+          <tbody>
+            <tr><td><code>feat</code></td><td>Funcionalidad nueva</td><td>Menor</td></tr>
+            <tr><td><code>fix</code></td><td>Corrección de un error</td><td>Parche</td></tr>
+            <tr><td><code>feat!</code> o <code>BREAKING CHANGE</code></td><td>Rompe la compatibilidad</td><td>Mayor</td></tr>
+            <tr><td><code>docs</code>, <code>style</code>, <code>refactor</code>, <code>test</code>, <code>chore</code>, <code>ci</code></td><td>Sin efecto para quien usa el producto</td><td>Ninguna</td></tr>
+          </tbody>
+        </table>
+        <button type="button" class="practicar" data-reto="m9-convencional"></button>
+      </section>
+
+      <section id="m9-novedades">
+        <h2>Novedades y lo que viene</h2>
+        <ul>
+          <li><strong><code>git history</code></strong> (experimental): reescribe commits concretos sin abrir un rebase. Llegó en Git 2.54 con <code>reword</code> y <code>split</code>; 2.55 añadió <code>fixup</code> y 2.56, <code>drop</code>.</li>
+          <li><strong>Repositorios enormes:</strong> <code>git clone --filter=blob:none</code> descarga los archivos solo cuando hacen falta, <code>git sparse-checkout</code> limita las carpetas visibles y <code>git maintenance start</code> optimiza en segundo plano.</li>
+          <li><strong>Git 3.0:</strong> está en preparación. Prevé <code>main</code> como rama inicial por defecto y SHA-256 como formato de hash para los repositorios nuevos; los que ya existen seguirán funcionando.</li>
+        </ul>
+      </section>
+    </article>
+
+    <!-- ---------- Chuleta ---------- -->
+    <article data-vista="chuleta" class="chuleta" hidden>
+      <h1>Chuleta rápida</h1>
+      <div class="buscador">
+        <label for="buscador">Busca por orden o por lo que quieres hacer</label>
+        <div><input type="search" id="buscador" placeholder="deshacer, rama, subir…" autocomplete="off" spellcheck="false"><span id="chuleta-cuenta" role="status"></span></div>
+      </div>
+      <p class="nota">Pulsa una entrada para copiarla. La tecla <kbd>/</kbd> te trae a este buscador.</p>
+      <div id="chuleta-lista"></div>
+    </article>
+  </main>
+
+  <!-- ===================== Laboratorio: reto, diagrama y consola ===================== -->
+  <section class="laboratorio" id="laboratorio" aria-label="Laboratorio práctico">
+    <div class="reto">
+      <div class="reto-elegir">
+        <label class="solo-lector" for="elegir-reto">Elegir reto</label>
+        <select id="elegir-reto"></select>
+      </div>
+      <h2 id="reto-titulo"></h2>
+      <p id="reto-texto"></p>
+      <ul id="objetivos" class="objetivos"></ul>
+      <p id="reto-hecho" class="reto-hecho" hidden>Ya superaste este reto. Puedes repetirlo cuando quieras.</p>
+      <div id="pistas" class="pistas" aria-live="polite"></div>
+      <div class="reto-acciones">
+        <button type="button" class="boton" id="ver-pista">Ver pista</button>
+        <button type="button" class="boton" id="reiniciar">Reiniciar entorno</button>
+        <button type="button" class="boton primario" id="siguiente" disabled>Siguiente reto</button>
+      </div>
+    </div>
+
+    <div id="practica-consola" class="practica">
+      <!-- Diagrama en vivo: lo pinta Grafo.pintarPanel -->
+      <div id="panel" class="panel">
+        <div class="zona trabajo"><h3 class="z-trabajo">Directorio de trabajo</h3><div data-zona="trabajo"></div></div>
+        <div class="zona staging"><h3 class="z-staging">Staging</h3><div data-zona="staging"></div></div>
+        <div class="zona ancha"><h3 class="z-local">Repositorio local <span data-extra></span></h3><div class="lienzo" data-zona="local"></div></div>
+        <div class="zona ancha" data-caja="remoto" hidden><h3 class="z-remoto">Remoto <span data-url></span></h3><div class="lienzo" data-zona="remoto"></div></div>
+        <p id="detalle-commit" class="detalle"></p>
+      </div>
+
+      <!-- Consola simulada -->
+      <div class="terminal">
+        <div id="terminal-cuerpo" class="terminal-cuerpo">
+          <div id="salida" role="log" aria-live="polite" aria-label="Salida de la consola"></div>
+          <div class="entrada">
+            <label for="orden" id="prompt"></label>
+            <input id="orden" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Escribe una orden y pulsa Intro">
+          </div>
+        </div>
+        <div id="teclas" class="teclas" role="group" aria-label="Teclas de la consola">
+          <button type="button" data-tecla="tab">Tab</button>
+          <button type="button" data-tecla="arriba" aria-label="Orden anterior">↑</button>
+          <button type="button" data-tecla="abajo" aria-label="Orden siguiente">↓</button>
+        </div>
+        <div id="editor" class="editor" role="dialog" aria-labelledby="editor-titulo" hidden>
+          <div class="editor-barra">
+            <strong id="editor-titulo"></strong>
+            <button type="button" class="boton" id="editor-cancelar">Cancelar</button>
+            <button type="button" class="boton primario" id="editor-guardar">Guardar y cerrar</button>
+          </div>
+          <textarea id="editor-texto" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Contenido del archivo"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simuladores visuales de GitHub, GitLab y CI/CD -->
+    <div id="practica-visual" class="visual" hidden></div>
+  </section>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+
+  <noscript><p class="sin-js">Este manual necesita JavaScript para la consola y los ejercicios.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>
