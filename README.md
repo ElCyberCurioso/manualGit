@@ -173,6 +173,10 @@ HTML, CSS y JavaScript sin dependencias ni compilación: tres archivos que se pu
 
 ¿Has encontrado un fallo o echas de menos un reto? [Abre un issue](https://github.com/ElCyberCurioso/manualGit/issues) y cuéntanoslo. Si te ha servido, una ⭐ ayuda a que otras personas lo encuentren.
 
+## Licencia
+
+Manual Git se distribuye bajo la [licencia MIT](LICENSE): puedes usarlo, modificarlo y compartirlo, también con fines comerciales, siempre que conserves el aviso de copyright.
+
 <div align="center">
 <br>
 
